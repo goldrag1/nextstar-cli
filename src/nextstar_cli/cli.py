@@ -1,0 +1,34 @@
+import click
+
+
+@click.group()
+@click.version_option(version="0.1.0")
+def main():
+    """Nextstar CLI — lint and publish Frappe apps."""
+    pass
+
+
+@main.command()
+@click.argument("app_path", default=".")
+@click.option("--format", "output_format", type=click.Choice(["text", "json"]), default="text")
+def lint(app_path, output_format):
+    """Scan a Frappe app for security, privacy, and quality issues."""
+    from nextstar_cli.lint import run_lint
+
+    run_lint(app_path, output_format)
+
+
+@main.command()
+@click.argument("app_path", default=".")
+@click.option("--registry", envvar="NEXTSTAR_REGISTRY_URL", required=True, help="Registry API URL")
+@click.option("--api-key", envvar="NEXTSTAR_API_KEY", required=True, help="Developer API key")
+@click.option("--version", "app_version", required=True, help="Version to publish")
+def publish(app_path, registry, api_key, app_version):
+    """Lint, generate safety labels, and submit app to the Nextstar registry."""
+    from nextstar_cli.publish import run_publish
+
+    run_publish(app_path, registry, api_key, app_version)
+
+
+if __name__ == "__main__":
+    main()
