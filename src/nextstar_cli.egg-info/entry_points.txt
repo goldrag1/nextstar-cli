@@ -1,2 +1,0 @@
-[console_scripts]
-nextstar = nextstar_cli.cli:main

@@ -1,9 +1,0 @@
-pyproject.toml
-src/nextstar_cli/__init__.py
-src/nextstar_cli/cli.py
-src/nextstar_cli.egg-info/PKG-INFO
-src/nextstar_cli.egg-info/SOURCES.txt
-src/nextstar_cli.egg-info/dependency_links.txt
-src/nextstar_cli.egg-info/entry_points.txt
-src/nextstar_cli.egg-info/requires.txt
-src/nextstar_cli.egg-info/top_level.txt
