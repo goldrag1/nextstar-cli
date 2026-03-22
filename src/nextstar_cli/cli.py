@@ -23,11 +23,12 @@ def lint(app_path, output_format):
 @click.option("--registry", envvar="NEXTSTAR_REGISTRY_URL", required=True, help="Registry API URL")
 @click.option("--api-key", envvar="NEXTSTAR_API_KEY", required=True, help="Developer API key")
 @click.option("--version", "app_version", required=True, help="Version to publish")
-def publish(app_path, registry, api_key, app_version):
+@click.option("--test", "run_tests", is_flag=True, help="Trigger compatibility testing via GitHub Actions")
+def publish(app_path, registry, api_key, app_version, run_tests):
     """Lint, generate safety labels, and submit app to the Nextstar registry."""
     from nextstar_cli.publish import run_publish
 
-    run_publish(app_path, registry, api_key, app_version)
+    run_publish(app_path, registry, api_key, app_version, run_tests=run_tests)
 
 
 if __name__ == "__main__":
