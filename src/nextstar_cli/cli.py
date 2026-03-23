@@ -31,5 +31,16 @@ def publish(app_path, registry, api_key, app_version, run_tests):
     run_publish(app_path, registry, api_key, app_version, run_tests=run_tests)
 
 
+@main.command("init-ci")
+@click.argument("app_path", default=".")
+@click.option("--registry", envvar="NEXTSTAR_REGISTRY_URL", help="Registry API URL")
+@click.option("--force", is_flag=True, help="Overwrite existing workflow")
+def init_ci(app_path, registry, force):
+    """Scaffold GitHub Actions workflow for auto-publish on tag."""
+    from nextstar_cli.init_ci import run_init_ci
+
+    run_init_ci(app_path, registry, force)
+
+
 if __name__ == "__main__":
     main()
