@@ -1,3 +1,4 @@
+import json
 """Publish a Frappe app to the Nextstar registry.
 
 Lints the app, generates safety labels, and submits metadata to the registry API.
@@ -87,10 +88,10 @@ def run_publish(
         "version": app_version,
         "description": "",
         "category": "",
-        "safety_labels": safety_labels,
+        "safety_labels": json.dumps(safety_labels) if isinstance(safety_labels, dict) else safety_labels,
     }
     headers = {
-        "Authorization": api_key,
+        "X-Api-Key": api_key,
         "Content-Type": "application/json",
     }
 
