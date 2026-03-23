@@ -118,3 +118,57 @@ def run_publish(
     click.echo(f"  Submission ID: {submission_id}")
     click.echo(f"  Status:        {status}")
 
+
+def run_publish_archive(
+    archive_path: str,
+    registry: str,
+    api_key: str,
+    app_version: str,
+    price: float = 0,
+) -> None:
+    """Upload a .tar.gz archive to the registry for private distribution.
+
+    Validates the archive format and size, then uploads via multipart form
+    to the registry's upload_app_archive endpoint.
+    """
+    import os
+
+    if not archive_path.endswith(".tar.gz"):
+        click.echo(click.style("Archive must be .tar.gz format", fg="red"))
+        sys.exit(1)
+
+    file_size = os.path.getsize(archive_path)
+    if file_size > 100 * 1024 * 1024:
+        click.echo(click.style("Archive too large (max 100MB)", fg="red"))
+        sys.exit(1)
+
+    # Extract app_name from archive filename (e.g. "my_app-1.0.0.tar.gz" -> "my_app")
+    basename = os.path.basename(archive_path)
+    app_name = basename.replace(".tar.gz", "").rsplit("-", 1)[0]
+
+    click.echo(click.style(f"Uploading {basename} ({file_size // 1024}KB)...", bold=True))
+
+    # Upload via multipart form
+    url = f"{registry.rstrip('/')}/api/method/nextstar_registry.nextstar_registry.api.upload_app_archive"
+    with open(archive_path, "rb") as f:
+        files = {"archive": (basename, f, "application/gzip")}
+        data = {"app_name": app_name, "version": app_version, "price": str(price)}
+        headers = {"X-Api-Key": api_key}
+
+        try:
+            resp = requests.post(url, files=files, data=data, headers=headers, timeout=120)
+        except requests.RequestException as exc:
+            click.echo(click.style(f"\nUpload failed: {exc}", fg="red", bold=True))
+            sys.exit(1)
+
+    if resp.status_code == 200:
+        result = resp.json().get("message", {})
+        click.echo(click.style("\nUpload successful!", fg="green", bold=True))
+        click.echo(f"  App:     {app_name}")
+        click.echo(f"  Version: {app_version}")
+        click.echo(f"  Hash:    {result.get('hash', 'N/A')}")
+        click.echo(f"  Price:   ${price}" if price else "  Price:   Free")
+    else:
+        click.echo(click.style(f"\nUpload failed: {resp.text[:200]}", fg="red"))
+        sys.exit(1)
+

@@ -23,11 +23,18 @@ def lint(app_path, output_format):
 @click.option("--registry", envvar="NEXTSTAR_REGISTRY_URL", required=True, help="Registry API URL")
 @click.option("--api-key", envvar="NEXTSTAR_API_KEY", required=True, help="Developer API key")
 @click.option("--version", "app_version", required=True, help="Version to publish")
-def publish(app_path, registry, api_key, app_version):
+@click.option("--archive", type=click.Path(exists=True), help="Upload .tar.gz archive for private distribution")
+@click.option("--price", type=float, default=0, help="Price for paid app (0 = free)")
+def publish(app_path, registry, api_key, app_version, archive, price):
     """Lint, generate safety labels, and submit app to the Nextstar registry."""
-    from nextstar_cli.publish import run_publish
+    if archive:
+        from nextstar_cli.publish import run_publish_archive
 
-    run_publish(app_path, registry, api_key, app_version)
+        run_publish_archive(archive, registry, api_key, app_version, price)
+    else:
+        from nextstar_cli.publish import run_publish
+
+        run_publish(app_path, registry, api_key, app_version)
 
 
 @main.command("init-ci")
