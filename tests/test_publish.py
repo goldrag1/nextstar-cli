@@ -58,6 +58,7 @@ def test_publish_success(mock_post, tmp_path):
         app_version="1.0.0",
     )
 
+
     mock_post.assert_called_once()
     call_kwargs = mock_post.call_args
     assert "submit_app" in call_kwargs[0][0]
@@ -149,32 +150,3 @@ def test_publish_missing_git_remote(tmp_path):
     assert exc_info.value.code == 1
 
 
-# ---------------------------------------------------------------------------
-# run_tests flag -> message about compat testing
-# ---------------------------------------------------------------------------
-
-
-@patch("nextstar_cli.publish.requests.post")
-def test_publish_with_test_flag(mock_post, tmp_path, capsys):
-    """When --test flag is set, a message about compat testing is printed."""
-    from nextstar_cli.publish import run_publish
-
-    app_path = _make_app(tmp_path, hooks_content=CLEAN_HOOKS, with_git=True)
-
-    mock_response = MagicMock()
-    mock_response.status_code = 200
-    mock_response.json.return_value = {
-        "message": {"submission_id": "SUB-002", "status": "Under Review"}
-    }
-    mock_post.return_value = mock_response
-
-    run_publish(
-        app_path=app_path,
-        registry="https://registry.example.com",
-        api_key="token abc123:xyz789",
-        app_version="1.0.0",
-        run_tests=True,
-    )
-
-    captured = capsys.readouterr()
-    assert "compat" in captured.out.lower() or "test" in captured.out.lower()

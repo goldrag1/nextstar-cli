@@ -34,7 +34,6 @@ def run_publish(
     registry: str,
     api_key: str,
     app_version: str,
-    run_tests: bool = False,
 ) -> None:
     """Lint, generate safety labels, and submit app to the Nextstar registry.
 
@@ -111,17 +110,10 @@ def run_publish(
 
     data = response.json()
     message = data.get("message", {})
-    submission_id = message.get("submission_id", "N/A")
+    submission_id = message.get("submission") or message.get("submission_id", "N/A")
     status = message.get("status", "N/A")
 
     click.echo(click.style("\nSubmitted successfully!", fg="green", bold=True))
     click.echo(f"  Submission ID: {submission_id}")
     click.echo(f"  Status:        {status}")
 
-    # Step 5: Compatibility testing (placeholder)
-    if run_tests:
-        click.echo(click.style(
-            "\nCompat testing: would trigger GitHub Actions workflow for compatibility tests. "
-            "(Full GitHub API integration is planned for a future release.)",
-            fg="cyan",
-        ))

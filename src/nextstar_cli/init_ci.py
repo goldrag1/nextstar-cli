@@ -6,21 +6,28 @@ import click
 
 from nextstar_cli.manifest import parse_manifest
 
-WORKFLOW_TEMPLATE = """\
-# Scaffolded by nextstar init-ci
+WORKFLOW_TEMPLATE = """# Scaffolded by nextstar init-ci
 name: Nextstar Publish
 on:
   push:
     tags: ['v*']
 
 jobs:
-  compat-test:
-    uses: goldrag1/nextstar_registry/.github/workflows/compat-test.yml@develop
-    with:
-      app_repo_url: ${{ github.server_url }}/${{ github.repository }}
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install nextstar-cli
+        run: pip install nextstar-cli
+      - name: Lint
+        run: nextstar lint .
 
   publish:
-    needs: compat-test
+    needs: lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,10 +38,10 @@ jobs:
       - name: Install nextstar-cli
         run: pip install nextstar-cli
       - name: Publish to registry
-        run: nextstar publish . --registry "$REGISTRY_URL" --api-key "$API_KEY" --version "${GITHUB_REF_NAME#v}"
+        run: nextstar publish . --registry "$REGISTRY_URL" --api-key "$API_KEY" --version "${{GITHUB_REF_NAME#v}}"
         env:
-          REGISTRY_URL: ${{ secrets.NEXTSTAR_REGISTRY_URL }}
-          API_KEY: ${{ secrets.NEXTSTAR_API_KEY }}
+          REGISTRY_URL: ${{{{ secrets.NEXTSTAR_REGISTRY_URL }}}}
+          API_KEY: ${{{{ secrets.NEXTSTAR_API_KEY }}}}
 """
 
 

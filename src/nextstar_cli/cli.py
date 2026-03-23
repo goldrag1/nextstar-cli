@@ -23,12 +23,11 @@ def lint(app_path, output_format):
 @click.option("--registry", envvar="NEXTSTAR_REGISTRY_URL", required=True, help="Registry API URL")
 @click.option("--api-key", envvar="NEXTSTAR_API_KEY", required=True, help="Developer API key")
 @click.option("--version", "app_version", required=True, help="Version to publish")
-@click.option("--test", "run_tests", is_flag=True, help="Trigger compatibility testing via GitHub Actions")
-def publish(app_path, registry, api_key, app_version, run_tests):
+def publish(app_path, registry, api_key, app_version):
     """Lint, generate safety labels, and submit app to the Nextstar registry."""
     from nextstar_cli.publish import run_publish
 
-    run_publish(app_path, registry, api_key, app_version, run_tests=run_tests)
+    run_publish(app_path, registry, api_key, app_version)
 
 
 @main.command("init-ci")
@@ -40,6 +39,17 @@ def init_ci(app_path, registry, force):
     from nextstar_cli.init_ci import run_init_ci
 
     run_init_ci(app_path, registry, force)
+
+
+@main.command()
+@click.option("--registry", envvar="NEXTSTAR_REGISTRY_URL", required=True, help="Registry API URL")
+@click.option("--name", required=True, help="Your name")
+@click.option("--email", required=True, help="Your email")
+def register(registry, name, email):
+    """Register as a developer on the Nextstar registry."""
+    from nextstar_cli.register import run_register
+
+    run_register(registry, name, email)
 
 
 if __name__ == "__main__":

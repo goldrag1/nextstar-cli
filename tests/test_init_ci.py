@@ -23,7 +23,7 @@ def test_generates_workflow_at_correct_path(tmp_path):
     assert workflow.exists()
     content = workflow.read_text()
     assert "name: Nextstar Publish" in content
-    assert "compat-test" in content
+    assert "nextstar lint" in content
     assert "nextstar publish" in content
 
 
